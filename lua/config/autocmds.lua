@@ -8,3 +8,31 @@ vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI", "InsertLeave", "Focus
         end
     end,
 })
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = {
+        "c",
+        "cpp",
+        "rust",
+        "go",
+        "lua",
+        "vim",
+        "vimdoc",
+        "bash",
+        "make",
+        "cmake",
+        "javascript",
+        "typescript",
+        "tsx",
+        "html",
+        "css",
+        "embedded_template",
+        "sql",
+        "json",
+        "yaml",
+        "markdown",
+        "markdown_inline",
+    },
+    callback = function()
+        vim.treesitter.start()
+    end,
+})

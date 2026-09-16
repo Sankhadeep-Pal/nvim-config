@@ -35,7 +35,7 @@ return {
         formatters = {
             ["clang-format"] = {
                 prepend_args = {
-                    "--style={BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Never}",
+                    "--style={BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Never, ColumnLimit: 0}",
                 },
             },
             ["stylua"] = {

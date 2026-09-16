@@ -3,6 +3,7 @@ return {
     version = "*", -- Automatically downloads the pre-built Rust binary
     dependencies = {
         "L3MON4D3/LuaSnip", -- We keep this for your custom snippets
+        "saghen/blink.lib",
     },
     opts = {
         fuzzy = {
