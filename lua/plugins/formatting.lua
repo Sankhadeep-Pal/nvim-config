@@ -19,6 +19,7 @@ return {
             lua = { "stylua" },
             rust = { "rustfmt" },
             go = { "gofmt", "goimports" },
+            java = { "google-java-format" },
             javascript = { "prettier", stop_after_first = true },
             typescript = { "prettier", stop_after_first = true },
             javascriptreact = { "prettier", stop_after_first = true },
@@ -33,6 +34,9 @@ return {
 
         -- Global 4-space override parameters for each CLI formatter engine
         formatters = {
+            ["google-java-format"] = {
+                prepend_args = { "--aosp" },
+            },
             ["clang-format"] = {
                 prepend_args = {
                     "--style={BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Never, ColumnLimit: 0}",

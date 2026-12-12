@@ -4,6 +4,10 @@ return {
     dependencies = {
         "L3MON4D3/LuaSnip", -- We keep this for your custom snippets
         "saghen/blink.lib",
+        {
+            "mikavilpas/blink-ripgrep.nvim",
+            version = "*", -- use the latest stable version
+        },
     },
     opts = {
         fuzzy = {

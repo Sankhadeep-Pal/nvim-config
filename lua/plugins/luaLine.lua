@@ -12,7 +12,9 @@ return {
                     component_separators = { left = "", right = "" },
                     section_separators = { left = "", right = "" },
                     globalstatus = true,
-                    disabled_filetypes = { statusline = { "oil", "snacks_dashboard", "harpoon", "toggleterm" } },
+                    disabled_filetypes = {
+                        statusline = { "lazy", "mason", "oil", "snacks_dashboard", "harpoon", "toggleterm" },
+                    },
                 },
                 sections = {
                     lualine_a = { { "mode" } },
@@ -36,7 +38,20 @@ return {
                             sources = { "nvim_diagnostic" },
                             symbols = { error = "E:", warn = "W:", info = "I:", hint = "H:" },
                         },
-                        { "lsp_status" },
+                        {
+                            function()
+                                local clients = vim.lsp.get_clients({ bufnr = 0 })
+                                if #clients == 0 then
+                                    return ""
+                                end
+
+                                local names = {}
+                                for _, client in ipairs(clients) do
+                                    table.insert(names, client.name)
+                                end
+                                return "⚙ " .. table.concat(names, ", ")
+                            end,
+                        },
                         { "filetype" },
                     },
                     lualine_y = {

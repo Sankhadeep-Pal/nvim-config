@@ -22,28 +22,28 @@ return {
         {
             "<leader>t",
             function()
-                vim.cmd("ToggleTerm direction=float dir=" .. get_term_dir())
+                vim.cmd("ToggleTerm direction=float dir=" .. vim.fn.fnameescape(get_term_dir()))
             end,
             desc = "Toggle Terminal (Float)",
         },
         {
             "<C-\\>",
             function()
-                vim.cmd("ToggleTerm direction=float dir=" .. get_term_dir())
+                vim.cmd("ToggleTerm direction=float dir=" .. vim.fn.fnameescape(get_term_dir()))
             end,
             desc = "Toggle Terminal (Float)",
         },
         {
             "<leader>th",
             function()
-                vim.cmd("ToggleTerm direction=horizontal size=15 dir=" .. get_term_dir())
+                vim.cmd("ToggleTerm direction=horizontal size=15 dir=" .. vim.fn.fnameescape(get_term_dir()))
             end,
             desc = "Terminal (Horizontal)",
         },
         {
             "<leader>tv",
             function()
-                vim.cmd("ToggleTerm direction=vertical size=60 dir=" .. get_term_dir())
+                vim.cmd("ToggleTerm direction=vertical size=60 dir=" .. vim.fn.fnameescape(get_term_dir()))
             end,
             desc = "Terminal (Vertical)",
         },

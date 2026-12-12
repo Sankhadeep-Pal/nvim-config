@@ -31,6 +31,7 @@ vim.api.nvim_create_autocmd("FileType", {
         "yaml",
         "markdown",
         "markdown_inline",
+        "java",
     },
     callback = function()
         vim.treesitter.start()

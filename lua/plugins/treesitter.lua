@@ -10,6 +10,7 @@ return {
             "rust",
             "go",
             "lua",
+            "java",
             "vim",
             "vimdoc",
             "bash",

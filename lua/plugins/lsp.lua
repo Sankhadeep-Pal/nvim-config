@@ -3,15 +3,57 @@ return {
     event = { "BufReadPre", "BufNewFile" },
     dependencies = {
         "williamboman/mason.nvim",
-        -- Removed: "hrsh7th/cmp-nvim-lsp"
     },
     config = function()
-        -- Switched to blink.cmp capabilities
-        local capabilities = require("blink.cmp").get_lsp_capabilities()
+        local has_blink, blink = pcall(require, "blink.cmp")
+        local capabilities = has_blink and blink.get_lsp_capabilities() or vim.lsp.protocol.make_client_capabilities()
 
-        -- Keymaps attached whenever an LSP connects to a buffer
+        local function trim_empty_lines(lines)
+            local start_idx = 1
+            local end_idx = #lines
+
+            while start_idx <= end_idx and vim.trim(lines[start_idx] or "") == "" do
+                start_idx = start_idx + 1
+            end
+
+            while end_idx >= start_idx and vim.trim(lines[end_idx] or "") == "" do
+                end_idx = end_idx - 1
+            end
+
+            local trimmed = {}
+            for i = start_idx, end_idx do
+                table.insert(trimmed, lines[i])
+            end
+            return trimmed
+        end
+
+        vim.diagnostic.config({
+            float = {
+                focusable = false,
+                close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
+                source = true,
+                prefix = " ",
+                scope = "cursor",
+                border = "rounded",
+            },
+        })
+
+        vim.lsp.handlers["textDocument/publishDiagnostics"] = function(err, result, ctx)
+            if result and result.diagnostics then
+                local filtered = {}
+                for _, d in ipairs(result.diagnostics) do
+                    if not (d.message and string.find(d.message, "is a non-project file", 1, true)) then
+                        table.insert(filtered, d)
+                    end
+                end
+                result.diagnostics = filtered
+            end
+
+            vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
+        end
+
         vim.api.nvim_create_autocmd("LspAttach", {
-            group = vim.api.nvim_create_augroup("UserLspConfig", {}),
+            group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
             callback = function(ev)
                 local map = function(keys, func, desc)
                     vim.keymap.set("n", keys, func, { buffer = ev.buf, desc = "LSP: " .. desc })
@@ -22,25 +64,28 @@ return {
                 map("gD", vim.lsp.buf.declaration, "Go to Declaration")
                 map("gi", vim.lsp.buf.implementation, "Go to Implementation")
                 map("gr", vim.lsp.buf.references, "Find References")
+                map("K", function()
+                    vim.lsp.buf.hover({ border = "rounded" })
+                end, "Hover Documentation")
 
                 -- Actions & Diagnostics
                 map("<leader>ca", vim.lsp.buf.code_action, "Code Action")
                 map("<leader>rn", vim.lsp.buf.rename, "Rename Symbol")
-                map("[d", vim.diagnostic.goto_prev, "Previous Diagnostic")
-                map("]d", vim.diagnostic.goto_next, "Next Diagnostic")
+                map("[d", function()
+                    vim.diagnostic.jump({ count = -1, float = true })
+                end, "Previous Diagnostic")
+                map("]d", function()
+                    vim.diagnostic.jump({ count = 1, float = true })
+                end, "Next Diagnostic")
 
-                -- Automatically show diagnostics on hover
+                -- Automatically show diagnostics or hover docs on CursorHold
                 vim.api.nvim_create_autocmd("CursorHold", {
                     buffer = ev.buf,
                     callback = function()
-                        -- Get current line number (Neovim API uses 0-indexed lines)
                         local line = vim.api.nvim_win_get_cursor(0)[1] - 1
-
-                        -- Check for any diagnostics (errors/warnings) on the current line
                         local diagnostics = vim.diagnostic.get(ev.buf, { lnum = line })
 
                         if #diagnostics > 0 then
-                            -- If errors exist, show the diagnostic window
                             vim.diagnostic.open_float(nil, {
                                 focusable = false,
                                 close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
@@ -49,46 +94,32 @@ return {
                                 scope = "cursor",
                                 border = "rounded",
                             })
-                        else
-                            -- No errors? Silently try to show documentation instead
-                            if vim.bo[ev.buf].filetype ~= "lua" then
-                                -- 1. Retrieve the active LSP clients attached to this specific buffer
-                                local clients = vim.lsp.get_clients({ bufnr = ev.buf })
-                                if #clients == 0 then
+                        elseif vim.bo[ev.buf].filetype ~= "lua" then
+                            local clients = vim.lsp.get_clients({ bufnr = ev.buf })
+                            if #clients == 0 then
+                                return
+                            end
+
+                            local offset_encoding = clients[1].offset_encoding
+                            local params = vim.lsp.util.make_position_params(0, offset_encoding)
+
+                            vim.lsp.buf_request(ev.buf, "textDocument/hover", params, function(err, result, ctx)
+                                if err or not (result and result.contents) then
                                     return
                                 end
 
-                                -- 2. Extract the exact offset encoding from the first connected client
-                                local offset_encoding = clients[1].offset_encoding
+                                local markdown_lines = vim.lsp.util.convert_input_to_markdown_lines(result.contents)
+                                markdown_lines = trim_empty_lines(markdown_lines)
 
-                                -- 3. Pass window ID (0) and the encoding to satisfy the strict API
-                                local params = vim.lsp.util.make_position_params(0, offset_encoding)
+                                if #markdown_lines == 0 then
+                                    return
+                                end
 
-                                vim.lsp.buf_request(
-                                    ev.buf,
-                                    "textDocument/hover",
-                                    params,
-                                    function(err, result, ctx, config)
-                                        -- Fail silently if the compiler has no documentation to provide
-                                        if err or not (result and result.contents) then
-                                            return
-                                        end
-
-                                        local markdown_lines =
-                                            vim.lsp.util.convert_input_to_markdown_lines(result.contents)
-                                        markdown_lines = vim.lsp.util.trim_empty_lines(markdown_lines)
-
-                                        if vim.tbl_isempty(markdown_lines) then
-                                            return
-                                        end
-
-                                        -- Draw the floating window only if valid documentation exists
-                                        config = config or {}
-                                        config.border = "rounded"
-                                        vim.lsp.util.open_floating_preview(markdown_lines, "markdown", config)
-                                    end
-                                )
-                            end
+                                vim.lsp.util.open_floating_preview(markdown_lines, "markdown", {
+                                    border = "rounded",
+                                    focus_id = ctx and ctx.method or "textDocument/hover",
+                                })
+                            end)
                         end
                     end,
                 })
@@ -103,25 +134,16 @@ return {
             end,
         })
 
-        vim.lsp.handlers["textDocument/hover"] = function(_, result, ctx, config)
-            config = config or {}
-            config.focus_id = ctx.method
-            config.border = config.border or "rounded"
-            if not (result and result.contents) then
-                return
-            end
-            local markdown_lines = vim.lsp.util.convert_input_to_markdown_lines(result.contents)
-            markdown_lines = vim.lsp.util.trim_empty_lines(markdown_lines)
-            if vim.tbl_isempty(markdown_lines) then
-                return
-            end
-            return vim.lsp.util.open_floating_preview(markdown_lines, "markdown", config)
-        end
-        vim.lsp.handlers["textDocument/signatureHelp"] =
-            vim.lsp.with(vim.lsp.handlers.signature_help, { border = "rounded" })
+        local jdtls_bin = vim.fn.stdpath("data") .. "/mason/bin/jdtls"
+        local project_name = vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
+        local workspace_dir = vim.fn.stdpath("cache") .. "/jdtls-workspace/" .. project_name
 
-        -- Server configurations
         local servers = {
+            jdtls = {
+                cmd = { jdtls_bin, "-data", workspace_dir },
+                filetypes = { "java" },
+                root_markers = { "gradlew", ".git", "mvnw", "pom.xml", "build.gradle" },
+            },
             clangd = {
                 cmd = {
                     "clangd",
@@ -130,6 +152,7 @@ return {
                     "--header-insertion=never",
                     "--completion-style=detailed",
                 },
+                filetypes = { "c", "cpp", "objc", "objcpp" },
             },
             rust_analyzer = {},
             gopls = {},
@@ -140,8 +163,12 @@ return {
             lua_ls = {
                 settings = {
                     Lua = {
+                        runtime = { version = "LuaJIT" },
                         diagnostics = { globals = { "vim" } },
-                        workspace = { checkThirdParty = false },
+                        workspace = {
+                            checkThirdParty = false,
+                            library = { vim.env.VIMRUNTIME },
+                        },
                     },
                 },
             },
@@ -151,11 +178,9 @@ return {
             config.capabilities = capabilities
 
             if vim.lsp.config and vim.lsp.enable then
-                -- Native Neovim 0.11+ API
-                vim.lsp.config[server] = config
+                vim.lsp.config(server, config)
                 vim.lsp.enable(server)
             else
-                -- Fallback for Neovim 0.10 and older
                 require("lspconfig")[server].setup(config)
             end
         end

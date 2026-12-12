@@ -25,14 +25,15 @@ return {
             -- 1. Ensure LSP Servers are installed
             mason_lspconfig.setup({
                 ensure_installed = {
-                    "clangd",        -- C / C++
+                    "clangd", -- C / C++
                     "rust_analyzer", -- Rust
-                    "gopls",         -- Go
-                    "ts_ls",         -- JS / TS / React
-                    "html",          -- HTML / EJS
-                    "cssls",         -- CSS
-                    "sqlls",         -- SQL
-                    "lua_ls",        -- Lua
+                    "gopls", -- Go
+                    "ts_ls", -- JS / TS / React
+                    "html", -- HTML / EJS
+                    "cssls", -- CSS
+                    "sqlls", -- SQL
+                    "lua_ls", -- Lua
+                    "jdtls",
                 },
                 automatic_installation = true,
             })
@@ -40,10 +41,11 @@ return {
             -- 2. Ensure Formatters & External Tools are installed
             mason_tool_installer.setup({
                 ensure_installed = {
-                    "clang-format",  -- C / C++ formatter
-                    "stylua",        -- Lua formatter
-                    "prettier",      -- JS / TS / HTML / CSS / JSON / Markdown formatter
+                    "clang-format", -- C / C++ formatter
+                    "stylua", -- Lua formatter
+                    "prettier", -- JS / TS / HTML / CSS / JSON / Markdown formatter
                     "sql-formatter", -- SQL formatter
+                    "google-java-format",
                 },
             })
         end,
