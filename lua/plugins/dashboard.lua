@@ -5,21 +5,44 @@ return {
     opts = {
         dashboard = {
             enabled = true,
+            width = 52,
+            pane_gap = 10,
             sections = {
-                { section = "header" },
-                { section = "keys", gap = 1, padding = 1 },
-                { section = "recent_files", icon = " ", title = "Recent Files", indent = 2, padding = 1 },
+                -- Left Column (Pane 1)
+                { pane = 1 },
+                { section = "header", pane = 1, padding = { 1, 2 } },
+                { pane = 1 },
+                { section = "keys", gap = 1, padding = 1, pane = 1 },
+                {
+                    section = "recent_files",
+                    icon = " ",
+                    title = "Recent Files",
+                    indent = 2,
+                    padding = 1,
+                    pane = 1,
+                },
+
+                -- Right Column (Pane 2)
+                { pane = 2 },
+                {
+                    section = "terminal",
+                    cmd = "chafa ~/.config/nvim/assets/mimikyu.jpg --format symbols --symbols all --dither fs --size 52x26 --stretch; sleep .1",
+                    pane = 2,
+                    -- padding = { 2, 2 },
+                    height = 26,
+                    width = 52,
+                },
                 -- { section = "startup" },
             },
             preset = {
-                header = [[
-███████╗  █████╗  ███╗   ██╗ ██╗  ██╗ ██╗  ██╗  ██████╗  ██╗
-██╔════╝ ██╔══██╗ ████╗  ██║ ██║ ██╔╝ ██║  ██║ ██╔═══██╗ ██║
-███████╗ ███████║ ██╔██╗ ██║ █████╔╝  ███████║ ██║   ██║ ██║
-╚════██║ ██╔══██║ ██║╚██╗██║ ██╔═██╗  ██╔══██║ ██║   ██║ ╚═╝
-███████║ ██║  ██║ ██║ ╚████║ ██║  ██╗ ██║  ██║ ╚██████╔╝ ██╗
-╚══════╝ ╚═╝  ╚═╝ ╚═╝  ╚═══╝ ╚═╝  ╚═╝ ╚═╝  ╚═╝  ╚═════╝  ╚═╝
-                ]],
+                header = table.concat({
+                    "███████╗  █████╗  ███╗   ██╗ ██╗  ██╗ ██╗  ██╗  ██████╗  ██╗",
+                    "██╔════╝ ██╔══██╗ ████╗  ██║ ██║ ██╔╝ ██║  ██║ ██╔═══██╗ ██║",
+                    "███████╗ ███████║ ██╔██╗ ██║ █████╔╝  ███████║ ██║   ██║ ██║",
+                    "╚════██║ ██╔══██║ ██║╚██╗██║ ██╔═██╗  ██╔══██║ ██║   ██║ ╚═╝",
+                    "███████║ ██║  ██║ ██║ ╚████║ ██║  ██╗ ██║  ██║ ╚██████╔╝ ██╗",
+                    "╚══════╝ ╚═╝  ╚═╝ ╚═╝  ╚═══╝ ╚═╝  ╚═╝ ╚═╝  ╚═╝  ╚═════╝  ╚═╝",
+                }, "\n"),
                 keys = {
                     { icon = "󰉋 ", key = "e", desc = "File Explorer", action = ":Oil" },
                     { icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
@@ -32,8 +55,8 @@ return {
                             vim.cmd("ToggleTerm")
                         end,
                     },
-                    -- { icon = "󱌢 ", key = "m", desc = "Mason Packages", action = ":Mason" },
                     { icon = "󰒲 ", key = "l", desc = "Lazy Plugins", action = ":Lazy" },
+                    { icon = "󰣪 ", key = "m", desc = "Mason Tools", action = ":Mason" },
                     { icon = " ", key = "q", desc = "Quit Neovim", action = ":qa" },
                 },
             },

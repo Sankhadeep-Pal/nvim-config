@@ -42,5 +42,7 @@ vim.keymap.set("n", "<C-s>", function()
     require("which-key").show({ keys = "z=", loop = false })
 end, { desc = "Spell Suggestions" })
 
+-- Remap x in normal mode to delete into the black-hole register "_x so rapid holds do not overwrite your Wayland clipboard dozens of times per second
+vim.keymap.set("n", "x", '"_x', { noremap = true, silent = true })
 -- (Optional) If your terminal emulator supports Kitty keyboard protocol / CSI u for <C-.>
 vim.keymap.set("n", "<C-.>", "z=", { desc = "Spell suggestions" })

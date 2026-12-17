@@ -42,7 +42,7 @@ New to Vim? Checkout [Vim Motion](./assets/Vim_lesson.txt)
 - **Syntax & Parsing:** Advanced syntax highlighting, indentation, and sticky context via [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter).
 - **Buffer & Status Line:** Pinned global statusline with [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim) and clickable tabs via [bufferline.nvim](https://github.com/akinsho/bufferline.nvim).
 - **File Management:** Minimal buffer-like filesystem navigation using [oil.nvim](https://github.com/stevearc/oil.nvim).
-- **Embedded Terminal & Git:** Floating and split terminal management with [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim), natively supporting tokenless GitHub CLI (`gh`) authentication.
+- **Embedded Terminal & Git:** Floating and split terminal management with [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim), observe git changes in real time with [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim), [oil-git-status.nvim](https://github.com/refractalize/oil-git-status.nvim) and natively supporting tokenless GitHub CLI (`gh`) authentication.
 - **Autocomplete & Snippets:** Lightning-fast, C-optimized intelligent completion using [blink.cmp](https://github.com/Saghen/blink.cmp) and [LuaSnip](https://github.com/L3MON4D3/LuaSnip).
 - **Theme:** Minimal and high-contrast [Catppuccin](https://github.com/catppuccin/nvim).
 
@@ -66,12 +66,14 @@ New to Vim? Checkout [Vim Motion](./assets/Vim_lesson.txt)
             ├── fileManager.lua  # Oil.nvim file manager
             ├── formatting.lua   # Code formatting integration
             ├── functionLine.lua # Scope lines & sticky context
+            ├── gitGutter.lua    # Visual indication of git status for each line.
             ├── harpoon.lua      # Harpoon 2 rapid file switching
             ├── icon.lua         # Mini.icons / devicons
             ├── lsp.lua          # Native LSP configurations, custom silent auto-hovers
             ├── luaLine.lua      # Pinned global statusline & showcmd
             ├── mason.lua        # LSP, Linter & Formatter installer
             ├── notification.lua # Minimal Fidget UI tracking
+            ├── smartColumn.lua  # Auto hide for vertical column of neovim
             ├── snippets.lua     # Snippet expansion engine
             ├── telescope.lua    # Fuzzy finder & LSP UI integration
             ├── terminal.lua     # ToggleTerm configuration

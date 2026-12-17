@@ -56,5 +56,16 @@
             "$0"
         ],
         "description": "Volatile memory-mapped I/O register pointer"
+    },
+
+    "Main boilerplate code": {
+        "prefix": inmain,
+        "body": [
+            "#include<stdio.h>",
+            "#include<stdlib.h>",
+            "#include<ctype.h>",
+            "#include<limits.h>",
+            "#include<math.h>",
+        ]
     }
 }

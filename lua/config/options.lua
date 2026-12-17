@@ -1,14 +1,13 @@
 local opt = vim.opt
 
 -- Line Numbers & UI
-opt.number = true
-opt.relativenumber = true
-opt.cursorline = true
-opt.scrolloff = 8
-opt.sidescrolloff = 8
-opt.colorcolumn = "80,120"
-opt.signcolumn = "yes"
-opt.termguicolors = true
+vim.opt.number = true
+vim.opt.relativenumber = true
+vim.opt.cursorline = true
+vim.opt.scrolloff = 8
+vim.opt.sidescrolloff = 8
+vim.opt.signcolumn = "yes"
+vim.opt.termguicolors = true
 vim.opt.showcmd = true
 vim.opt.showcmdloc = "statusline"
 vim.opt.laststatus = 3
@@ -16,35 +15,35 @@ vim.opt.cmdheight = 0
 vim.opt.updatetime = 250
 
 -- Tabs & Indentation (4-space standard)
-opt.tabstop = 4
-opt.softtabstop = 4
-opt.shiftwidth = 4
-opt.expandtab = true
-opt.autoindent = true
-opt.smartindent = true
+vim.opt.tabstop = 4
+vim.opt.softtabstop = 4
+vim.opt.shiftwidth = 4
+vim.opt.expandtab = true
+vim.opt.autoindent = true
+vim.opt.smartindent = true
 
 -- spelling
 vim.opt.spell = true
 vim.opt.spelllang = { "en_us" }
 
 -- Search
-opt.incsearch = true
-opt.hlsearch = true
-opt.ignorecase = true
-opt.smartcase = true
+vim.opt.incsearch = true
+vim.opt.hlsearch = true
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
 
 -- Files & Undo
-opt.hidden = true
-opt.swapfile = false
-opt.backup = false
-opt.undofile = true
-opt.undodir = vim.fn.expand("~/.local/state/nvim/undo")
+vim.opt.hidden = true
+vim.opt.swapfile = false
+vim.opt.backup = false
+vim.opt.undofile = true
+vim.opt.undodir = vim.fn.expand("~/.local/state/nvim/undo")
 
 -- Splits & Performance
-opt.splitbelow = true
-opt.splitright = true
-opt.updatetime = 1000
-opt.timeoutlen = 500
+vim.opt.splitbelow = true
+vim.opt.splitright = true
+vim.opt.updatetime = 1000
+vim.opt.timeoutlen = 500
 
 vim.opt.mouse = "a"
 

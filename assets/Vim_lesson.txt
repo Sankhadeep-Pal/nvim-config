@@ -217,3 +217,14 @@ Vim KeyBindings:
 101. x = deletes the characters of the right of the cursor one by one.
 
 102. X = Deletes the characters of the left of the cursor one by one.
+
+103. q<character> - Start recording a macro.
+    press q to end it.
+
+104. @<charecter> - runs that macro.
+
+105. @@ - Runs the last macro.
+
+106. <number>@<charecter> - Runs that macro that many times.
+
+107. <number>@@ - Runs the last macro that many times.

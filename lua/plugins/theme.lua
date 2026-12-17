@@ -9,7 +9,7 @@ return {
                 light = "latte",
                 dark = "mocha",
             },
-            transparent_background = true, -- disables setting the background color.
+            transparent_background = false, -- disables setting the background color.
             float = {
                 transparent = true, -- enable transparent floating windows
                 solid = false, -- use solid styling for floating windows, see |winborder|
@@ -18,7 +18,7 @@ return {
             dim_inactive = {
                 enabled = true, -- dims the background color of inactive window
                 shade = "dark",
-                percentage = 0.15, -- percentage of the shade to apply to the inactive window
+                percentage = 0.9, -- percentage of the shade to apply to the inactive window
             },
             no_italic = false, -- Force no italic
             no_bold = false, -- Force no bold

@@ -6,6 +6,14 @@ return {
             "echasnovski/mini.icons",
         },
         config = function()
+            local function macro_recording()
+                local reg = vim.fn.reg_recording()
+                if reg == "" then
+                    return ""
+                end
+                return "● REC @" .. reg
+            end
+
             require("lualine").setup({
                 options = {
                     theme = "catppuccin-nvim",
@@ -30,6 +38,10 @@ return {
                             "filename",
                             file_status = true,
                             path = 1,
+                        },
+                        {
+                            macro_recording,
+                            color = { fg = "#1e1e2e", bg = "#f38ba8", gui = "bold" },
                         },
                     },
                     lualine_x = {
@@ -64,22 +76,26 @@ return {
                     },
                 },
             })
+
+            -- Refresh lualine immediately when macro recording starts or stops
+            vim.api.nvim_create_autocmd({ "RecordingEnter", "RecordingLeave" }, {
+                callback = function()
+                    vim.schedule(function()
+                        require("lualine").refresh()
+                    end)
+                end,
+            })
         end,
     },
     {
         "mawkler/modicator.nvim",
-        dependencies = "catppuccin/nvim", -- Add your colorscheme plugin here
+        dependencies = "catppuccin/nvim",
         init = function()
-            -- These are required for Modicator to work
             vim.o.cursorline = true
             vim.o.number = true
             vim.o.termguicolors = true
         end,
         opts = {
-            -- Warn if any required option above is missing. May emit false positives
-            -- if some other plugin modifies them, which in that case you can just
-            -- ignore. Feel free to remove this line after you've gotten Modicator to
-            -- work properly.
             show_warnings = true,
         },
     },

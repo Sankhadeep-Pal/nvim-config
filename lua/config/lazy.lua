@@ -19,6 +19,9 @@ require("lazy").setup({
             notify = false,
         },
     },
+    ui = {
+        border = "rounded",
+    },
     checker = { enabled = false },
     change_detection = {
         enabled = false,
