@@ -16,6 +16,7 @@ return {
         formatters_by_ft = {
             c = { "clang-format" },
             cpp = { "clang-format" },
+            python = { "ruff_fix", "ruff_organize_imports", "black" },
             lua = { "stylua" },
             rust = { "rustfmt" },
             go = { "gofmt", "goimports" },

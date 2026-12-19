@@ -2,35 +2,73 @@ return {
     {
         "nvim-telescope/telescope.nvim",
         version = "*",
+        cmd = "Telescope",
         dependencies = {
             "nvim-lua/plenary.nvim",
-            -- optional but recommended
             { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
+            { "nvim-telescope/telescope-frecency.nvim", version = "*" },
         },
-        config = function()
-            local builtin = require("telescope.builtin")
-            vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Telescope find files" })
-            vim.keymap.set("n", "<leader>fg", builtin.live_grep, { desc = "Telescope live grep" })
-            vim.keymap.set("n", "<leader>fb", builtin.buffers, { desc = "Telescope buffers" })
+        keys = {
+            {
+                "<leader>ff",
+                function()
+                    require("telescope.builtin").find_files()
+                end,
+                desc = "Telescope find files",
+            },
+            {
+                "<leader>fg",
+                function()
+                    require("telescope.builtin").live_grep()
+                end,
+                desc = "Telescope live grep",
+            },
+            {
+                "<leader>fb",
+                function()
+                    require("telescope.builtin").buffers()
+                end,
+                desc = "Telescope buffers",
+            },
             -- Search for the string currently under your cursor project-wide
             -- (Incredible for tracing a macro or variable across a C codebase)
-            vim.keymap.set("n", "<leader>fw", builtin.grep_string, { desc = "Telescope grep word under cursor" })
-
+            {
+                "<leader>fw",
+                function()
+                    require("telescope.builtin").grep_string()
+                end,
+                desc = "Telescope grep word under cursor",
+            },
             -- Find recently opened files
             -- (Great when you accidentally close a driver file and need it back instantly)
-            vim.keymap.set("n", "<leader>fr", builtin.oldfiles, { desc = "Telescope recent files" })
-
+            {
+                "<leader>fr",
+                function()
+                    require("telescope.builtin").oldfiles()
+                end,
+                desc = "Telescope recent files",
+            },
             -- Fuzzy search text strictly inside your current open file
-            vim.keymap.set("n", "<leader>fz", builtin.current_buffer_fuzzy_find, { desc = "Telescope current buffer" })
-            vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Telescope help tags" })
-        end,
-    },
-    {
-        "nvim-telescope/telescope-frecency.nvim",
-        -- install the latest stable version
-        version = "*",
+            {
+                "<leader>fz",
+                function()
+                    require("telescope.builtin").current_buffer_fuzzy_find()
+                end,
+                desc = "Telescope current buffer",
+            },
+            {
+                "<leader>fh",
+                function()
+                    require("telescope.builtin").help_tags()
+                end,
+                desc = "Telescope help tags",
+            },
+        },
         config = function()
-            require("telescope").load_extension("frecency")
+            local telescope = require("telescope")
+            telescope.setup({})
+            telescope.load_extension("fzf")
+            telescope.load_extension("frecency")
         end,
     },
 }

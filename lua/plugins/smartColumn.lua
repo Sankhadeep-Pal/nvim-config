@@ -1,5 +1,6 @@
 return {
     "m4xshen/smartcolumn.nvim",
+    event = { "BufReadPre", "BufNewFile" },
     opts = {},
     config = {
         colorcolumn = { "80", "120" },

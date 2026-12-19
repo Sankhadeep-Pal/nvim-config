@@ -9,6 +9,7 @@ return {
             "cpp",
             "rust",
             "go",
+            "python",
             "lua",
             "java",
             "vim",

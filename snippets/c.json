@@ -59,13 +59,19 @@
     },
 
     "Main boilerplate code": {
-        "prefix": inmain,
+        "prefix": "inmain",
         "body": [
             "#include<stdio.h>",
-            "#include<stdlib.h>",
-            "#include<ctype.h>",
-            "#include<limits.h>",
-            "#include<math.h>",
-        ]
+            "// #include<stdlib.h>",
+            "// #include<ctype.h>",
+            "// #include<limits.h>",
+            "// #include<math.h>",
+            "",
+            "int main(int argc, char *argv[]) {",
+            "    $0",
+            "    return EXIT_SUCCESS;",
+            "}"
+        ],
+        "description": "Entry point declaration"
     }
 }

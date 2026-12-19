@@ -89,6 +89,7 @@ return {
     },
     {
         "mawkler/modicator.nvim",
+        event = "ModeChanged",
         dependencies = "catppuccin/nvim",
         init = function()
             vim.o.cursorline = true

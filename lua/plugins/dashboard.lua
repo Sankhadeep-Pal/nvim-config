@@ -32,7 +32,7 @@ return {
                     height = 26,
                     width = 52,
                 },
-                -- { section = "startup" },
+                -- { section = "startup"},
             },
             preset = {
                 header = table.concat({

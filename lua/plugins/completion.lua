@@ -1,6 +1,7 @@
 return {
     "saghen/blink.cmp",
     version = "*", -- Automatically downloads the pre-built Rust binary
+    event = { "InsertEnter", "CmdlineEnter" },
     dependencies = {
         "L3MON4D3/LuaSnip", -- We keep this for your custom snippets
         "saghen/blink.lib",
@@ -78,7 +79,13 @@ return {
 
         sources = {
             -- Blink handles the grouping and priority natively and async
-            default = { "lsp", "path", "snippets", "buffer" },
+            default = { "lsp", "path", "snippets", "buffer", "ripgrep" },
+            providers = {
+                ripgrep = {
+                    module = "blink-ripgrep",
+                    name = "ripgrep",
+                },
+            },
         },
     },
 }

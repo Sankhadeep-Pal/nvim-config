@@ -14,6 +14,15 @@ return {
             separator_style = "thin",
             always_show_bufferline = false,
 
+            -- Hide location list / quickfix buffers, keep normal [No Name] buffers
+            custom_filter = function(buf_number)
+                local bo = vim.bo[buf_number]
+                if bo.buftype == "quickfix" then
+                    return false
+                end
+                return true
+            end,
+
             -- Buffer Tab Close Icons
             show_buffer_close_icons = true,
             show_close_icon = true,
@@ -68,4 +77,38 @@ return {
             },
         },
     },
+    config = function(_, opts)
+        require("bufferline").setup(opts)
+
+        local function sync_tabline_visibility()
+            if vim.fn.tabpagenr("$") > 1 then
+                vim.opt.showtabline = 2
+                return
+            end
+
+            local real_buffers = vim.tbl_filter(function(buf)
+                return vim.bo[buf].buflisted and vim.bo[buf].buftype ~= "quickfix"
+            end, vim.api.nvim_list_bufs())
+
+            vim.opt.showtabline = (#real_buffers > 1) and 2 or 0
+        end
+
+        local group = vim.api.nvim_create_augroup("BufferlineRealCount", { clear = true })
+        vim.api.nvim_create_autocmd("FileType", {
+            group = group,
+            pattern = "qf",
+            callback = function(ev)
+                vim.bo[ev.buf].buflisted = false
+                vim.schedule(sync_tabline_visibility)
+            end,
+        })
+        vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete", "BufEnter", "TabNew", "TabClosed" }, {
+            group = group,
+            callback = function()
+                vim.schedule(sync_tabline_visibility)
+            end,
+        })
+
+        vim.schedule(sync_tabline_visibility)
+    end,
 }

@@ -1,6 +1,7 @@
 return {
     {
         "williamboman/mason.nvim",
+        cmd = { "Mason", "MasonInstall", "MasonUninstall", "MasonUpdate" },
         dependencies = {
             "williamboman/mason-lspconfig.nvim",
             "WhoIsSethDaniel/mason-tool-installer.nvim",
@@ -28,6 +29,7 @@ return {
                     "clangd", -- C / C++
                     "rust_analyzer", -- Rust
                     "gopls", -- Go
+                    "pyright", -- Python
                     "ts_ls", -- JS / TS / React
                     "html", -- HTML / EJS
                     "cssls", -- CSS
@@ -42,6 +44,8 @@ return {
             mason_tool_installer.setup({
                 ensure_installed = {
                     "clang-format", -- C / C++ formatter
+                    "black", -- Python formatter
+                    "ruff", -- Python linter / import sorter
                     "stylua", -- Lua formatter
                     "prettier", -- JS / TS / HTML / CSS / JSON / Markdown formatter
                     "sql-formatter", -- SQL formatter

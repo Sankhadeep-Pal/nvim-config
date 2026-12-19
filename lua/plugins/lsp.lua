@@ -8,6 +8,14 @@ return {
         local has_blink, blink = pcall(require, "blink.cmp")
         local capabilities = has_blink and blink.get_lsp_capabilities() or vim.lsp.protocol.make_client_capabilities()
 
+        -- Track whether the open loclist for a buffer is error-only or all diagnostics
+        local loclist_mode = {}
+
+        local function get_buf_win(bufnr)
+            local wins = vim.fn.win_findbuf(bufnr)
+            return wins[1]
+        end
+
         local function trim_empty_lines(lines)
             local start_idx = 1
             local end_idx = #lines
@@ -27,7 +35,58 @@ return {
             return trimmed
         end
 
+        local function sync_loclist(bufnr, opts)
+            opts = opts or {}
+            local target_win = get_buf_win(bufnr)
+            if not target_win then
+                return
+            end
+
+            local mode = opts.mode or loclist_mode[bufnr] or "errors"
+            loclist_mode[bufnr] = mode
+
+            local items =
+                vim.diagnostic.get(bufnr, mode == "errors" and { severity = vim.diagnostic.severity.ERROR } or nil)
+            local info = vim.fn.getloclist(target_win, { winid = 0 })
+
+            if #items == 0 then
+                if info.winid ~= 0 then
+                    vim.api.nvim_win_close(info.winid, true)
+                end
+                return
+            end
+
+            local set_opts = {
+                open = opts.open or (info.winid ~= 0),
+                title = mode == "errors" and "Buffer Errors" or "Buffer Diagnostics",
+            }
+            if mode == "errors" then
+                set_opts.severity = { min = vim.diagnostic.severity.ERROR }
+            end
+
+            -- Run setloclist against the source buffer's window
+            vim.api.nvim_win_call(target_win, function()
+                vim.diagnostic.setloclist(set_opts)
+            end)
+        end
+
+        local function refresh_or_open_errors()
+            local bufnr = vim.api.nvim_get_current_buf()
+            loclist_mode[bufnr] = "errors"
+            sync_loclist(bufnr, { mode = "errors", open = true })
+        end
+
         vim.diagnostic.config({
+            severity_sort = true,
+            underline = true,
+            signs = {
+                text = {
+                    [vim.diagnostic.severity.ERROR] = "E",
+                    [vim.diagnostic.severity.WARN] = "W",
+                    [vim.diagnostic.severity.INFO] = "I",
+                    [vim.diagnostic.severity.HINT] = "H",
+                },
+            },
             float = {
                 focusable = false,
                 close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
@@ -51,6 +110,27 @@ return {
 
             vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
         end
+
+        local diag_group = vim.api.nvim_create_augroup("UserDiagnosticLoclist", { clear = true })
+        vim.api.nvim_create_autocmd("DiagnosticChanged", {
+            group = diag_group,
+            callback = function(ev)
+                local bufnr = ev.buf
+                if not vim.api.nvim_buf_is_valid(bufnr) then
+                    return
+                end
+
+                local winid = get_buf_win(bufnr)
+                if not winid then
+                    return
+                end
+
+                local info = vim.fn.getloclist(winid, { winid = 0 })
+                if info.winid ~= 0 then
+                    sync_loclist(bufnr, { open = true })
+                end
+            end,
+        })
 
         vim.api.nvim_create_autocmd("LspAttach", {
             group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
@@ -77,6 +157,22 @@ return {
                 map("]d", function()
                     vim.diagnostic.jump({ count = 1, float = true })
                 end, "Next Diagnostic")
+                map("<leader>de", function()
+                    vim.diagnostic.jump({ count = 1, severity = vim.diagnostic.severity.ERROR, float = true })
+                end, "Next Error")
+                map("<leader>dE", function()
+                    vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.ERROR, float = true })
+                end, "Previous Error")
+                map("<leader>dl", refresh_or_open_errors, "Open/Refresh Error Loclist")
+                map("<leader>dL", function()
+                    sync_loclist(ev.buf, { mode = "all", open = true })
+                end, "All Buffer Diagnostics to Loclist")
+                map("<leader>dx", function()
+                    vim.cmd("lclose")
+                end, "Close Loclist")
+                map("<leader>dq", function()
+                    vim.diagnostic.setqflist({ open = true })
+                end, "Workspace Diagnostics to Quickfix")
 
                 -- Automatically show diagnostics or hover docs on CursorHold
                 vim.api.nvim_create_autocmd("CursorHold", {
@@ -95,13 +191,13 @@ return {
                                 border = "rounded",
                             })
                         elseif vim.bo[ev.buf].filetype ~= "lua" then
-                            local clients = vim.lsp.get_clients({ bufnr = ev.buf })
+                            local clients = vim.lsp.get_clients({ bufnr = ev.buf, method = "textDocument/hover" })
                             if #clients == 0 then
                                 return
                             end
 
-                            local offset_encoding = clients[1].offset_encoding
-                            local params = vim.lsp.util.make_position_params(0, offset_encoding)
+                            local client = clients[1]
+                            local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
 
                             vim.lsp.buf_request(ev.buf, "textDocument/hover", params, function(err, result, ctx)
                                 if err or not (result and result.contents) then
@@ -151,8 +247,23 @@ return {
                     "--clang-tidy",
                     "--header-insertion=never",
                     "--completion-style=detailed",
+                    "--query-driver=/usr/bin/gcc,/usr/bin/*-gcc",
+                },
+                init_options = {
+                    fallbackFlags = { "-std=gnu23", "-xc" },
                 },
                 filetypes = { "c", "cpp", "objc", "objcpp" },
+            },
+            pyright = {
+                settings = {
+                    python = {
+                        analysis = {
+                            typeCheckingMode = "basic",
+                            autoSearchPaths = true,
+                            useLibraryCodeForTypes = true,
+                        },
+                    },
+                },
             },
             rust_analyzer = {},
             gopls = {},
